@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Поиск дешёвых билетов</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="lang-switch" id="lang-switch">
+    <button type="button" data-lang="ru">RU</button>
+    <button type="button" data-lang="en">EN</button>
+    <button type="button" data-lang="de">DE</button>
+    <button type="button" data-lang="uk">UA</button>
+  </div>
+
+  <header>
+    <h1>✈️ <span data-i18n="title"></span></h1>
+    <p class="subtitle" data-i18n="subtitle"></p>
+  </header>
+
+  <main>
+    <form id="search-form" class="card">
+      <div class="row">
+        <div class="field">
+          <label for="from" data-i18n="from"></label>
+          <input id="from" name="from" autocomplete="off" data-i18n-ph="fromPh" required />
+          <ul class="suggest" id="from-suggest"></ul>
+          <span class="iata" id="from-iata"></span>
+        </div>
+        <div class="swap-wrap">
+          <button type="button" id="swap" data-i18n-title="swap">⇄</button>
+        </div>
+        <div class="field">
+          <label for="to" data-i18n="to"></label>
+          <input id="to" name="to" autocomplete="off" data-i18n-ph="toPh" required />
+          <ul class="suggest" id="to-suggest"></ul>
+          <span class="iata" id="to-iata"></span>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="date_from" data-i18n="dateFrom"></label>
+          <input id="date_from" name="date_from" type="date" required />
+        </div>
+        <div class="field">
+          <label for="date_to" data-i18n="dateTo"></label>
+          <input id="date_to" name="date_to" type="date" required />
+        </div>
+        <div class="field submit-field">
+          <button type="submit" id="submit-btn" data-i18n="search"></button>
+        </div>
+      </div>
+    </form>
+
+    <div id="status" class="status"></div>
+
+    <section id="best" class="best hidden"></section>
+
+    <section id="results" class="results"></section>
+  </main>
+
+  <footer>
+    <p data-i18n="footer"></p>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
