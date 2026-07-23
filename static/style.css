@@ -66,6 +66,32 @@ main { max-width: 900px; margin: 0 auto; padding: 20px; }
   box-shadow: 0 10px 40px rgba(0,0,0,.35);
 }
 
+.trip-tabs {
+  display: inline-flex;
+  gap: 4px;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 18px;
+}
+.trip-tabs button {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: .9rem;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.trip-tabs button:hover { color: var(--text); }
+.trip-tabs button.active {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #08131a;
+}
+
 .row {
   display: flex;
   gap: 16px;
@@ -74,6 +100,21 @@ main { max-width: 900px; margin: 0 auto; padding: 20px; }
   flex-wrap: wrap;
 }
 .row:last-child { margin-bottom: 0; }
+
+.options-row { border-top: 1px solid var(--border); padding-top: 16px; }
+.field.narrow { flex: 0 1 150px; }
+
+.field select {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card2);
+  color: var(--text);
+  font-size: 1rem;
+  cursor: pointer;
+}
+.field select:focus { outline: 2px solid var(--accent2); }
 
 .field { position: relative; flex: 1 1 200px; }
 .field label {
@@ -190,7 +231,32 @@ main { max-width: 900px; margin: 0 auto; padding: 20px; }
   font-weight: 700;
 }
 
-.results { margin-top: 24px; display: grid; gap: 8px; }
+.best .per-person {
+  font-size: .9rem;
+  font-weight: 500;
+  color: var(--muted);
+  margin-left: 6px;
+}
+
+.results-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+#share-btn {
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--card2);
+  color: var(--text);
+  font-size: .85rem;
+  cursor: pointer;
+}
+#share-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+.share-note { color: var(--accent); font-size: .85rem; }
+
+.results { margin-top: 12px; display: grid; gap: 8px; }
 .result {
   display: grid;
   grid-template-columns: 120px 1fr auto;
@@ -203,6 +269,13 @@ main { max-width: 900px; margin: 0 auto; padding: 20px; }
 }
 .result.cheapest { border-color: var(--accent); }
 .result .r-date { font-weight: 600; }
+.result .r-back {
+  display: block;
+  font-weight: 400;
+  font-size: .8rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
 .result .r-info { color: var(--muted); font-size: .9rem; }
 .result .r-price { font-size: 1.3rem; font-weight: 700; text-align: right; }
 .result a { color: var(--accent2); }

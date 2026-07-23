@@ -21,7 +21,15 @@ shifting your trip by a day saves you a hundred euros.
 ## Features
 
 - **Whole-range search** — give a start and end date, get the cheapest day.
+- **One-way and round trip** — for round trips you give a departure *range*
+  and a return *range*, and get the cheapest combination of the two.
 - **Price per day** — full sorted list, so near-misses are visible too.
+- **Filters** — direct only, or at most 1 / 2 stops. For round trips both
+  legs are checked, not just the outbound.
+- **Currency and passengers** picked in the UI.
+- **Shareable links** — every search is encoded in the URL, so a result can be
+  bookmarked or sent to someone; opening the link re-runs the search.
+- **Response caching** — repeating a search does not spend your API quota.
 - **Real aggregated data** — prices come from the Travelpayouts / Aviasales
   aggregator, which continuously scans hundreds of agencies and airlines.
 - **4 languages** — English, German, Russian, Ukrainian. Switches the whole
@@ -83,7 +91,8 @@ precedence).
 | ------------------------ | ----------- | ------------------------------------------------ |
 | `TRAVELPAYOUTS_TOKEN`    | *(empty)*   | API token. Empty → demo mode.                    |
 | `TRAVELPAYOUTS_MARKER`   | *(empty)*   | Partner ID for affiliate booking links.          |
-| `FLIGHTSEARCH_CURRENCY`  | `eur`       | `eur`, `usd`, `rub`, `uah`, `gbp`, `pln`         |
+| `FLIGHTSEARCH_CURRENCY`  | `eur`       | Default currency; switchable in the UI.          |
+| `FLIGHTSEARCH_CACHE_TTL` | `1800`      | Cache lifetime in seconds. `0` disables it.      |
 | `FLIGHTSEARCH_HOST`      | `127.0.0.1` | Bind address. Use `0.0.0.0` to expose.           |
 | `FLIGHTSEARCH_PORT`      | `8000`      | Port.                                            |
 
@@ -107,35 +116,57 @@ build your own UI.
 { "cities": [ { "code": "VIE", "name": "Vienna", "country": "Austria" } ] }
 ```
 
-### `GET /api/search?from=VIE&to=BCN&date_from=2026-08-01&date_to=2026-08-31`
+### `GET /api/search`
+
+| Parameter                 | Required | Notes                                    |
+| ------------------------- | -------- | ---------------------------------------- |
+| `from`, `to`              | yes      | IATA city codes, e.g. `VIE`, `BCN`       |
+| `date_from`, `date_to`    | yes      | Departure range, `YYYY-MM-DD`            |
+| `trip`                    | no       | `oneway` (default) or `round`            |
+| `return_from`, `return_to`| if round | Return range                             |
+| `currency`                | no       | `eur` `usd` `rub` `uah` `gbp` `pln`      |
+| `passengers`              | no       | 1–9, default 1                           |
+| `max_transfers`           | no       | `0` = direct only; omit for any          |
 
 ```json
 {
   "demo": false,
   "origin": "VIE",
   "destination": "BCN",
-  "count": 27,
+  "round_trip": true,
+  "currency": "EUR",
+  "passengers": 2,
+  "count": 13,
   "cheapest": {
-    "date": "2026-07-29",
-    "price": 41,
+    "date": "2026-08-19",
+    "return_date": "2026-08-25",
+    "price": 119,
     "currency": "EUR",
-    "airline": "FR",
-    "flight_number": "7350",
-    "transfers": 0,
-    "duration": 145,
+    "airline": "LW",
+    "flight_number": "1532",
+    "transfers": 1,
+    "return_transfers": 0,
+    "duration": 190,
+    "duration_back": 150,
     "link": "https://www.aviasales.com/search/..."
   },
   "results": [ "... same shape, sorted by price ..." ]
 }
 ```
 
-Invalid input returns HTTP 400 with `{"error": "..."}`.
+`transfers`/`duration` describe the outbound leg; `return_transfers`/
+`duration_back` describe the return leg and are `null` for one-way searches.
+
+Invalid input returns HTTP 400 with `{"error": "...", "error_code": "..."}`.
+The `error_code` is stable and machine-readable (`date_order`,
+`range_too_big`, `too_many_months`, `return_before_departure`, `no_cities`,
+`bad_dates`, `upstream`) — the frontend uses it to show a translated message.
 
 ## Development
 
 ```bash
 pip install -e ".[dev]"
-pytest tests/ -q      # 18 tests, no network required
+pytest tests/ -q      # 47 tests, no network required
 ruff check .
 ```
 
@@ -163,11 +194,15 @@ Dockerfile           Container build
 
 ## Limitations
 
-- **One-way flights only.** Round-trip is not implemented yet.
+- **Prices are per passenger.** The aggregator quotes one adult; the passenger
+  count is carried into the booking link rather than multiplied into the price,
+  because fares are not always linear in group size. The UI labels the price
+  accordingly.
 - **Cached prices.** The aggregator serves recently-seen prices, so the final
   price is confirmed by the seller at checkout and may differ slightly.
-- **Free-tier rate limits.** One API call is made per calendar month spanned by
-  your range, so a 12-month search costs 12 calls.
+- **Free-tier rate limits.** One API call per calendar month spanned by your
+  range; for round trips it is one per (departure month × return month) pair,
+  capped at 16 per search. Responses are cached to keep this down.
 - **Development server.** `app.py` uses Python's built-in `http.server`, which
   is fine for personal and local use but is not hardened for public traffic.
   For a public deployment put it behind a reverse proxy (nginx, Caddy) or port

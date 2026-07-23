@@ -21,6 +21,11 @@
 
   <main>
     <form id="search-form" class="card">
+      <div class="trip-tabs" id="trip-tabs">
+        <button type="button" data-trip="oneway" data-i18n="oneWay"></button>
+        <button type="button" data-trip="round" data-i18n="roundTrip"></button>
+      </div>
+
       <div class="row">
         <div class="field">
           <label for="from" data-i18n="from"></label>
@@ -48,6 +53,39 @@
           <label for="date_to" data-i18n="dateTo"></label>
           <input id="date_to" name="date_to" type="date" required />
         </div>
+      </div>
+
+      <div class="row return-row hidden" id="return-row">
+        <div class="field">
+          <label for="return_from" data-i18n="returnFrom"></label>
+          <input id="return_from" name="return_from" type="date" />
+        </div>
+        <div class="field">
+          <label for="return_to" data-i18n="returnTo"></label>
+          <input id="return_to" name="return_to" type="date" />
+        </div>
+      </div>
+
+      <div class="row options-row">
+        <div class="field narrow">
+          <label for="max_transfers" data-i18n="stopsLabel"></label>
+          <select id="max_transfers"></select>
+        </div>
+        <div class="field narrow">
+          <label for="passengers" data-i18n="passengersLabel"></label>
+          <select id="passengers"></select>
+        </div>
+        <div class="field narrow">
+          <label for="currency" data-i18n="currencyLabel"></label>
+          <select id="currency">
+            <option value="eur">EUR €</option>
+            <option value="usd">USD $</option>
+            <option value="gbp">GBP £</option>
+            <option value="pln">PLN zł</option>
+            <option value="uah">UAH ₴</option>
+            <option value="rub">RUB ₽</option>
+          </select>
+        </div>
         <div class="field submit-field">
           <button type="submit" id="submit-btn" data-i18n="search"></button>
         </div>
@@ -57,6 +95,11 @@
     <div id="status" class="status"></div>
 
     <section id="best" class="best hidden"></section>
+
+    <div class="results-head hidden" id="results-head">
+      <button type="button" id="share-btn" data-i18n="share"></button>
+      <span id="share-note" class="share-note"></span>
+    </div>
 
     <section id="results" class="results"></section>
   </main>
