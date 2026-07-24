@@ -38,7 +38,7 @@
 Нужен Python 3.10 или новее. Устанавливать ничего не требуется.
 
 ```bash
-git clone https://github.com/USERNAME/flightsearch.git
+git clone https://github.com/ostrvcxztd/flightsearch.git
 cd flightsearch
 python app.py
 ```

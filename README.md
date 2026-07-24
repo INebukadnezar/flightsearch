@@ -9,12 +9,10 @@ shifting your trip by a day saves you a hundred euros.
 
 [Русская версия README](README.ru.md)
 
-![CI](https://github.com/USERNAME/flightsearch/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/ostrvcxztd/flightsearch/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-> Replace `USERNAME` in the badge URL above with your GitHub username after
-> creating the repository.
 
 ---
 
@@ -51,7 +49,7 @@ shifting your trip by a day saves you a hundred euros.
 Requires Python 3.10 or newer. No packages to install.
 
 ```bash
-git clone https://github.com/USERNAME/flightsearch.git
+git clone https://github.com/ostrvcxztd/flightsearch.git
 cd flightsearch
 python app.py
 ```
