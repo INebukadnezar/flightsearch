@@ -19,6 +19,7 @@ Aviasales, который сам сканирует сотни агентств 
 from __future__ import annotations
 
 import json
+import discovery
 import os
 import random
 import threading
@@ -352,7 +353,7 @@ def search_real(
                 )
 
     if not any_ok and last_error is not None:
-        raise RuntimeError(f"Ошибка запроса к Travelpayouts: {last_error}")
+        raise RuntimeError("Ошибка запроса к Travelpayouts")
 
     results.sort(key=lambda r: (r["price"] is None, r["price"]))
     return results
@@ -539,7 +540,32 @@ class Handler(BaseHTTPRequestHandler):
         route = parsed.path
         query = urllib.parse.parse_qs(parsed.query)
 
-        if route in ("/", "/index.html"):
+        if route == "/":
+            self._send_file(STATIC_DIR / "discover.html", "text/html; charset=utf-8")
+            return
+        if route == "/manifest.webmanifest":
+            self._send_file(STATIC_DIR / "manifest.webmanifest", "application/manifest+json")
+            return
+        if route == "/icon.svg":
+            self._send_file(STATIC_DIR / "icon.svg", "image/svg+xml")
+            return
+        if route == "/api/origins":
+            self._send_json({"origins": discovery.origins(_fetch)})
+            return
+        if route == "/api/discover":
+            try:
+                budget = _one(query, "budget")
+                result = discovery.discover(_fetch, TOKEN, _one(query, "origin").upper(),
+                    date.fromisoformat(_one(query,"start")), date.fromisoformat(_one(query,"end")),
+                    _one(query,"currency","eur"), _one(query,"direct") == "true",
+                    float(budget) if budget else None)
+                self._send_json(result)
+            except ValueError:
+                self._send_json({"error":"Kalkış noktası, tarih, para birimi veya bütçe geçersiz."},400)
+            except Exception:
+                self._send_json({"error":"Gerçek fiyatlar alınamadı. Travelpayouts API anahtarını ve erişimini kontrol et."},502)
+            return
+        if route in ("/classic", "/index.html"):
             self._send_file(STATIC_DIR / "index.html", "text/html; charset=utf-8")
             return
         if route == "/app.js":
@@ -621,3 +647,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
