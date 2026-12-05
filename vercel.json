@@ -1,17 +1,8 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "functions": {"api/index.py": {"maxDuration": 240, "includeFiles": "static/**"}},
-  "rewrites": [
-    {"source": "/", "destination": "/api/index?_flight_route=/"},
-    {"source": "/classic", "destination": "/api/index?_flight_route=/classic"},
-    {"source": "/index.html", "destination": "/api/index?_flight_route=/index.html"},
-    {"source": "/app.js", "destination": "/api/index?_flight_route=/app.js"},
-    {"source": "/style.css", "destination": "/api/index?_flight_route=/style.css"},
-    {"source": "/manifest.webmanifest", "destination": "/api/index?_flight_route=/manifest.webmanifest"},
-    {"source": "/icon.svg", "destination": "/api/index?_flight_route=/icon.svg"},
-    {"source": "/api/cities", "destination": "/api/index?_flight_route=/api/cities"},
-    {"source": "/api/search", "destination": "/api/index?_flight_route=/api/search"},
-    {"source": "/api/origins", "destination": "/api/index?_flight_route=/api/origins"},
-    {"source": "/api/discover", "destination": "/api/index?_flight_route=/api/discover"}
-  ]
+  "$schema":"https://openapi.vercel.sh/vercel.json",
+  "framework":null,
+  "buildCommand":"mkdir -p public && cp static/* public/ && cp static/index.html public/classic.html && cp static/discover.html public/index.html",
+  "outputDirectory":"public",
+  "functions":{"api/*.py":{"maxDuration":240}},
+  "rewrites":[{"source":"/classic","destination":"/classic.html"}]
 }
