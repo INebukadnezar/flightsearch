@@ -543,6 +543,12 @@ class Handler(BaseHTTPRequestHandler):
         if route == "/":
             self._send_file(STATIC_DIR / "discover.html", "text/html; charset=utf-8")
             return
+        if route == "/manifest.webmanifest":
+            self._send_file(STATIC_DIR / "manifest.webmanifest", "application/manifest+json")
+            return
+        if route == "/icon.svg":
+            self._send_file(STATIC_DIR / "icon.svg", "image/svg+xml")
+            return
         if route == "/api/origins":
             self._send_json({"origins": discovery.origins(_fetch)})
             return
